@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORLDQUEST — Battle Race</title>
+<style>
+:root{--navy:#10254b;--blue:#2878e8;--cyan:#50c7e8;--gold:#ffca55;--ink:#172b4d;--muted:#65758d;--bg:#eef5ff;--white:#fff;--green:#19a875;--red:#e45b66}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at 15% 5%,#dcecff 0,transparent 28%),linear-gradient(135deg,#f4f8ff,#e9f3ff);color:var(--ink);min-height:100vh}
+header{padding:24px 18px 18px;text-align:center;color:white;background:linear-gradient(120deg,#10254b,#1b4f91 60%,#2878e8);position:relative;overflow:hidden}
+header:after{content:"✦　　·　✧　　　　✦　　　·　✧";position:absolute;inset:12px 0 auto;color:#ffffff55;font-size:22px;letter-spacing:12px;pointer-events:none}
+.eyebrow{font-size:12px;letter-spacing:3px;font-weight:800;color:#a9ddff}
+h1{margin:7px 0 4px;font-size:clamp(26px,5vw,42px);letter-spacing:1px}
+header p{margin:0;color:#d9eaff;font-size:14px}
+.wrap{max-width:1100px;margin:22px auto;padding:0 16px 34px}
+.panel{background:#ffffffed;border:1px solid #dce8f7;border-radius:20px;box-shadow:0 12px 35px #193d6812;padding:18px;margin-bottom:18px}
+.setup{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+label{display:block;font-size:12px;font-weight:800;color:#526783;margin:0 0 6px}
+input{width:100%;padding:12px 13px;border:1px solid #cbd9eb;border-radius:12px;font:inherit;color:var(--ink);outline:none}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2878e822}
+button{border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:14px;cursor:pointer;transition:.15s}
+button:active{transform:translateY(1px)}
+.primary{background:linear-gradient(110deg,#2878e8,#39a9e8);color:white;box-shadow:0 6px 15px #2878e833}
+.secondary{background:#eaf2ff;color:#245da5}
+button:disabled{opacity:.45;cursor:not-allowed}
+.instructions{font-size:13px;line-height:1.55;color:var(--muted);margin:12px 0 0}
+.race-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.race-head h2{margin:0;font-size:18px}
+.status{font-size:12px;font-weight:800;color:#2467bd;background:#e8f2ff;border-radius:30px;padding:7px 11px}
+.track{margin:15px 0 5px;background:linear-gradient(90deg,#e5edf7,#f7fbff);border:1px solid #d9e5f3;border-radius:16px;padding:12px;overflow:hidden}
+.trackline{height:58px;position:relative;border-bottom:4px dashed #b7c7da;margin:0 0 12px}
+.trackline:last-child{margin-bottom:0}
+.lane-label{position:absolute;left:0;top:-2px;font-size:10px;font-weight:900;color:#6d7f96;letter-spacing:1px}
+.car{position:absolute;top:21px;left:0%;width:54px;height:29px;transition:left .55s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 3px 2px #0002);z-index:2;overflow:visible;transform:scaleX(-1);transform-origin:center center}
+.finish{position:absolute;right:3px;top:0;height:54px;border-left:4px solid #253d5d;border-right:4px solid #253d5d;width:18px;background:repeating-linear-gradient(0deg,#fff 0 5px,#253d5d 5px 10px)}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.player{border-radius:18px;padding:16px;border:1px solid #dce7f5;background:#fff;min-width:0}
+.player.p1{border-top:5px solid #2878e8}.player.p2{border-top:5px solid #e9a52c}
+.player-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.player h3{margin:0;font-size:17px;overflow-wrap:anywhere}
+.score{font-size:12px;font-weight:900;border-radius:30px;padding:6px 10px;background:#edf4ff;color:#2467bd;white-space:nowrap}
+.progress{height:7px;background:#e8eef6;border-radius:20px;margin:12px 0;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#2878e8,#50c7e8);transition:width .25s}
+.p2 .progress span{background:linear-gradient(90deg,#e9a52c,#f4cf6b)}
+.qmeta{font-size:11px;color:#6b7d95;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.question{font-size:15px;line-height:1.45;font-weight:750;margin:9px 0 13px;min-height:66px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.option{background:#f4f7fc;color:#263d5d;border:1px solid #dfe8f3;text-align:left;padding:10px;border-radius:11px;font-size:13px;min-height:48px}
+.option:hover:not(:disabled){background:#e8f2ff;border-color:#8ab8f0}
+.option.correct{background:#e6f8f1;border-color:#64cba5;color:#087b55}
+.option.wrong{background:#fff0f0;border-color:#f0a0a5;color:#b43d49}
+.feedback{font-size:12px;min-height:34px;margin-top:10px;color:#65758d;line-height:1.4}
+.feedback.good{color:#087b55;font-weight:750}.feedback.bad{color:#b43d49;font-weight:750}
+.wait{font-size:13px;color:#75849a;text-align:center;padding:30px 8px}
+.footer-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.hidden{display:none!important}
+.result{text-align:center;padding:26px 18px}
+.trophy{font-size:48px}
+.result h2{font-size:26px;margin:8px 0}
+.result p{color:var(--muted);margin:5px 0 18px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px;margin:0 auto 18px}
+.result-card{border:1px solid #dce7f5;border-radius:15px;padding:15px;background:#f8fbff}
+.result-card strong{display:block;font-size:22px;color:#205da7}
+.small{font-size:11px;color:#74849a}
+@media(max-width:720px){.setup{grid-template-columns:1fr 1fr}.setup button{grid-column:1/-1}.players{grid-template-columns:1fr}.question{min-height:0}.options{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.setup{grid-template-columns:1fr}.setup button{grid-column:auto}.options{grid-template-columns:1fr}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">AMAZING FACTS AROUND THE WORLD</div>
+  <h1>🌍 WORLDQUEST BATTLE RACE 🚀</h1>
+  <p>Uji pengetahuanmu, pacu kendaraanmu, dan jadilah penjelajah tercepat!</p>
+</header>
+<main class="wrap">
+  <section class="panel" id="setupPanel">
+    <div class="setup">
+      <div><label for="name1">NAMA PEMAIN 1</label><input id="name1" maxlength="18" value="Player 1" placeholder="Masukkan nama pemain 1"></div>
+      <div><label for="name2">NAMA PEMAIN 2</label><input id="name2" maxlength="18" value="Player 2" placeholder="Masukkan nama pemain 2"></div>
+      <button class="primary" id="startBtn">MULAI BALAPAN →</button>
+    </div>
+    <p class="instructions">Cara bermain: dua pemain menjawab 10 soal secara bersamaan pada kolom masing-masing. Jawaban benar membuat kendaraan maju. Setiap pemain otomatis berpindah ke soal berikutnya setelah memilih jawaban. Pemain dengan progres tertinggi setelah 10 soal menjadi pemenang.</p>
+  </section>
+
+  <section class="panel hidden" id="gamePanel">
+    <div class="race-head"><h2>🏁 Lintasan WORLDQUEST</h2><span class="status" id="raceStatus">BALAPAN BERLANGSUNG</span></div>
+    <div class="track">
+      <div class="trackline"><span class="lane-label" id="lane1">PLAYER 1</span>
+        <svg class="car" id="car1" viewBox="0 0 100 52" role="img" aria-label="Mobil bir menghadap ke garis finis di sebelah kanan">
+          <path d="M7 31 L13 21 Q16 17 25 16 L39 7 Q43 4 51 4 L72 7 Q79 8 84 17 L94 25 L97 34 L94 40 L7 40 Z" fill="#2878e8" stroke="#153e78" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M31 16 L43 8 Q46 7 51 7 L69 10 L77 18 Z" fill="#dff4ff" stroke="#153e78" stroke-width="2"/>
+          <path d="M8 29 L1 29 L1 35 L8 36 Z" fill="#ffdf79"/>
+          <path d="M86 24 L96 26 L97 33 L88 33 Z" fill="#ffdf79"/>
+          <circle cx="27" cy="40" r="8" fill="#18304f"/><circle cx="27" cy="40" r="3.5" fill="#dce8f5"/>
+          <circle cx="77" cy="40" r="8" fill="#18304f"/><circle cx="77" cy="40" r="3.5" fill="#dce8f5"/>
+        </svg><span class="finish"></span></div>
+      <div class="trackline"><span class="lane-label" id="lane2">PLAYER 2</span>
+        <svg class="car" id="car2" viewBox="0 0 100 52" role="img" aria-label="Mobil dua menghadap ke garis finis di sebelah kanan">
+          <path d="M7 31 L13 21 Q16 17 25 16 L39 7 Q43 4 51 4 L72 7 Q79 8 84 17 L94 25 L97 34 L94 40 L7 40 Z" fill="#f2b632" stroke="#956315" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M31 16 L43 8 Q46 7 51 7 L69 10 L77 18 Z" fill="#fff4cf" stroke="#956315" stroke-width="2"/>
+          <path d="M8 29 L1 29 L1 35 L8 36 Z" fill="#fff0b0"/>
+          <path d="M86 24 L96 26 L97 33 L88 33 Z" fill="#fff0b0"/>
+          <circle cx="27" cy="40" r="8" fill="#18304f"/><circle cx="27" cy="40" r="3.5" fill="#dce8f5"/>
+          <circle cx="77" cy="40" r="8" fill="#18304f"/><circle cx="77" cy="40" r="3.5" fill="#dce8f5"/>
+        </svg><span class="finish"></span></div>
+    </div>
+    <div class="players">
+      <article class="player p1" id="player1">
+        <div class="player-top"><h3 id="title1">Player 1</h3><span class="score" id="score1">0 benar</span></div>
+        <div class="progress"><span id="progress1"></span></div>
+        <div id="question1"><div class="wait">Siap memulai...</div></div>
+      </article>
+      <article class="player p2" id="player2">
+        <div class="player-top"><h3 id="title2">Player 2</h3><span class="score" id="score2">0 benar</span></div>
+        <div class="progress"><span id="progress2"></span></div>
+        <div id="question2"><div class="wait">Siap memulai...</div></div>
+      </article>
+    </div>
+    <div class="footer-actions"><button class="secondary" id="restartBtn">↻ Ulangi permainan</button></div>
+  </section>
+
+  <section class="panel result hidden" id="resultPanel">
+    <div class="trophy" id="trophy">🏆</div>
+    <h2 id="resultTitle">Balapan selesai!</h2>
+    <p id="resultText"></p>
+    <p id="syncStatus" class="small" aria-live="polite">Hasil permainan akan disimpan ke Google Sheets setelah URL Web App dipasang.</p>
+    <div class="result-grid">
+      <div class="result-card"><span id="resultName1">Player 1</span><strong id="resultScore1">0/10</strong><span class="small">Jawaban benar</span></div>
+      <div class="result-card"><span id="resultName2">Player 2</span><strong id="resultScore2">0/10</strong><span class="small">Jawaban benar</span></div>
+    </div>
+    <button class="primary" id="playAgainBtn">MAIN LAGI</button>
+  </section>
+</main>
+<script>
+const questions = [
+ {module:"Our Amazing Planet",q:"Fenomena pergantian siang dan malam di Bumi terjadi karena ...",a:["Revolusi Bumi","Rotasi Bumi","Revolusi Bulan","Pergerakan Matahari"],correct:1,why:"Rotasi adalah perputaran Bumi pada porosnya."},
+ {module:"Our Amazing Planet",q:"Benua yang memiliki wilayah paling luas di dunia adalah ...",a:["Afrika","Eropa","Asia","Amerika Selatan"],correct:2,why:"Asia merupakan benua terluas di dunia."},
+ {module:"Nature's Greatest Wonders",q:"Grand Canyon di Amerika Serikat terbentuk terutama akibat proses ...",a:["Pengikisan oleh aliran sungai","Letusan gunung berapi","Pembekuan air laut","Tumbukan meteor"],correct:0,why:"Aliran Sungai Colorado mengikis batuan selama waktu yang sangat lama."},
+ {module:"Nature's Greatest Wonders",q:"Pegunungan Himalaya terbentuk akibat pertemuan dua lempeng tektonik, yaitu ...",a:["Lempeng Afrika dan Pasifik","Lempeng Indo-Australia dan Eurasia","Lempeng Amerika dan Pasifik","Lempeng Antarktika dan Afrika"],correct:1,why:"Tumbukan Lempeng India (bagian dari Indo-Australia) dan Eurasia membentuk Himalaya."},
+ {module:"Extraordinary Animals",q:"Hewan yang menggunakan ekolokasi untuk membantu menemukan mangsa dan mengenali lingkungan adalah ...",a:["Kupu-kupu","Kelelawar","Kura-kura","Kanguru"],correct:1,why:"Kelelawar menggunakan pantulan suara untuk mengetahui letak benda di sekitarnya."},
+ {module:"Extraordinary Animals",q:"Bulu dan lapisan lemak beruang kutub membantunya bertahan di lingkungan dingin. Hal tersebut merupakan contoh ...",a:["Migrasi","Adaptasi","Kompetisi","Reproduksi"],correct:1,why:"Adaptasi membantu makhluk hidup bertahan di lingkungannya."},
+ {module:"Amazing World Cultures",q:"Festival Holi yang dikenal dengan perayaan penuh warna berasal dari negara ...",a:["India","Jepang","Mesir","Brasil"],correct:0,why:"Holi merupakan festival budaya dan keagamaan yang populer di India."},
+ {module:"Amazing World Cultures",q:"Salah satu manfaat mempelajari keragaman budaya dunia adalah ...",a:["Menganggap budaya sendiri paling unggul","Menghilangkan seluruh tradisi lokal","Meningkatkan toleransi dan saling menghargai","Membatasi interaksi antarbudaya"],correct:2,why:"Mengenal budaya lain dapat menumbuhkan toleransi dan sikap saling menghargai."},
+ {module:"Science & Space Discoveries",q:"Planet yang dikenal memiliki sistem cincin paling mencolok dalam tata surya adalah ...",a:["Mars","Venus","Saturnus","Merkurius"],correct:2,why:"Saturnus terkenal dengan sistem cincinnya yang besar dan terang."},
+ {module:"Science & Space Discoveries",q:"Mengapa teleskop luar angkasa digunakan untuk mempelajari alam semesta?",a:["Mempercepat rotasi planet","Mengamati objek tanpa sebagian gangguan atmosfer Bumi","Mengubah orbit benda langit","Menghasilkan cahaya Matahari"],correct:1,why:"Teleskop luar angkasa dapat mengamati objek tanpa gangguan atmosfer seperti turbulensi dan penyerapan cahaya tertentu."}
+];
+let players=[];
+const $=id=>document.getElementById(id);
+function makePlayer(name){return {name,index:0,correct:0,done:false,answered:false,responses:[]};}
+function start(){
+ const n1=$("name1").value.trim()||"Player 1", n2=$("name2").value.trim()||"Player 2";
+ players=[makePlayer(n1),makePlayer(n2)];
+ $("setupPanel").classList.add("hidden");$("resultPanel").classList.add("hidden");$("gamePanel").classList.remove("hidden");
+ $("title1").textContent=n1;$("title2").textContent=n2;
+ $("lane1").textContent=n1.toUpperCase();$("lane2").textContent=n2.toUpperCase();
+ render(0);render(1);updateRace();
+}
+function render(i){
+ const p=players[i], box=$("question"+(i+1)), num=i+1;
+ $("score"+num).textContent=p.correct+" benar";
+ $("progress"+num).style.width=(p.index/questions.length*100)+"%";
+ if(p.done){box.innerHTML='<div class="wait">🏁 Semua soal selesai! Menunggu hasil akhir...</div>';return;}
+ const q=questions[p.index];
+ box.innerHTML=`<div class="qmeta">Soal ${p.index+1} dari 10 · ${q.module}</div><div class="question">${q.q}</div><div class="options">${q.a.map((a,j)=>`<button class="option" data-player="${i}" data-choice="${j}">${String.fromCharCode(65+j)}. ${a}</button>`).join("")}</div><div class="feedback" id="feedback${num}">Pilih satu jawaban untuk melanjutkan.</div>`;
+ box.querySelectorAll(".option").forEach(btn=>btn.addEventListener("click",()=>answer(i,Number(btn.dataset.choice),btn)));
+}
+function answer(i,choice,btn){
+ const p=players[i];if(p.done||p.answered)return;p.answered=true;
+ const q=questions[p.index],correct=choice===q.correct;
+ p.responses.push({module:q.module,question:q.q,selected:q.a[choice],correctAnswer:q.a[q.correct],isCorrect:correct});
+ const box=$("question"+(i+1)),buttons=box.querySelectorAll(".option");
+ buttons.forEach((b,j)=>{b.disabled=true;if(j===q.correct)b.classList.add("correct");else if(j===choice)b.classList.add("wrong");});
+ if(correct)p.correct++;
+ const fb=$("feedback"+(i+1));fb.className="feedback "+(correct?"good":"bad");
+ fb.textContent=(correct?"Benar! +1 poin. ":"Belum tepat. ")+q.why;
+ $("score"+(i+1)).textContent=p.correct+" benar";
+ // Move forward after a short moment so the player can read the feedback.
+ setTimeout(()=>{
+   p.index++;p.answered=false;
+   if(p.index>=questions.length)p.done=true;
+   render(i);updateRace();checkEnd();
+ },1050);
+}
+function updateRace(){
+ players.forEach((p,i)=>{
+   const pct=p.index/questions.length*100;
+   $("car"+(i+1)).style.left=`calc(${Math.min(pct,88)}% )`;
+   $("progress"+(i+1)).style.width=pct+"%";
+ });
+ if(players.every(p=>p.done))$("raceStatus").textContent="BALAPAN SELESAI";
+}
+
+// GANTI URL DI BAWAH INI dengan URL Google Apps Script Web App milik Anda.
+const GOOGLE_SHEETS_WEB_APP_URL = "TEMPEL_URL_WEB_APP_GOOGLE_APPS_SCRIPT_DI_SINI";
+
+async function saveResultsToGoogleSheets(){
+ const status = $("syncStatus");
+ if(!GOOGLE_SHEETS_WEB_APP_URL || GOOGLE_SHEETS_WEB_APP_URL.includes("TEMPEL_URL")){
+   status.textContent = "Belum terhubung: pasang URL Web App Google Apps Script pada kode game.";
+   return;
+ }
+ const matchId = "WQ-" + Date.now();
+ const payload = {
+   matchId,
+   playedAt: new Date().toISOString(),
+   game: "WORLDQUEST Battle Race",
+   players: players.map(p => ({
+     name: p.name,
+     correct: p.correct,
+     total: questions.length,
+     percentage: Math.round((p.correct/questions.length)*100),
+     responses: p.responses
+   }))
+ };
+ status.textContent = "Mengirim hasil permainan ke Google Sheets...";
+ try {
+   // no-cors menghindari preflight; Apps Script tetap menerima POST.
+   await fetch(GOOGLE_SHEETS_WEB_APP_URL, {
+     method: "POST",
+     mode: "no-cors",
+     headers: {"Content-Type":"text/plain;charset=utf-8"},
+     body: JSON.stringify(payload)
+   });
+   status.textContent = "Permintaan penyimpanan sudah dikirim. Periksa Google Sheets untuk memastikan data masuk.";
+ } catch(err) {
+   status.textContent = "Pengiriman gagal. Periksa koneksi internet dan URL Web App, lalu coba mainkan ulang.";
+ }
+}
+
+function checkEnd(){
+ if(!players.every(p=>p.done))return;
+ $("gamePanel").classList.add("hidden");$("resultPanel").classList.remove("hidden");
+ saveResultsToGoogleSheets();
+ const [a,b]=players;
+ $("resultName1").textContent=a.name;$("resultName2").textContent=b.name;
+ $("resultScore1").textContent=a.correct+"/10";$("resultScore2").textContent=b.correct+"/10";
+ if(a.correct>b.correct){$("resultTitle").textContent=a.name+" memenangkan WORLDQUEST!";$("resultText").textContent="Hebat! Pengetahuanmu membawamu menjadi juara."; $("trophy").textContent="🏆🚙";}
+ else if(b.correct>a.correct){$("resultTitle").textContent=b.name+" memenangkan WORLDQUEST!";$("resultText").textContent="Hebat! Pengetahuanmu membawamu menjadi juara."; $("trophy").textContent="🏆🏎️";}
+ else{$("resultTitle").textContent="Hasil imbang!";$("resultText").textContent="Kedua pemain memperoleh jumlah jawaban benar yang sama."; $("trophy").textContent="🤝🏁";}
+}
+function reset(){ $("resultPanel").classList.add("hidden");$("gamePanel").classList.add("hidden");$("setupPanel").classList.remove("hidden"); }
+$("startBtn").addEventListener("click",start);
+$("restartBtn").addEventListener("click",reset);
+$("playAgainBtn").addEventListener("click",reset);
+</script>
+</body>
+</html>
